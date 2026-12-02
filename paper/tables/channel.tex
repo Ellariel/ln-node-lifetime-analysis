@@ -1,0 +1,32 @@
+\begin{table}[htbp]
+\centering
+\caption{Degree, channel size and capacity (OLS)}
+\label{tab_channel}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{llcccc}
+\toprule
+Dependent variable & Sample & Degree [95\% CI] & Lifetime [95\% CI] & $H_0$: degree $=1$ & $R^2$ \\ \midrule
+Mean channel size & No geodata & 1.094 [1.076, 1.112] & --- & --- & 0.31 \\
+Mean channel size & Geodata & 0.901 [0.873, 0.929] & --- & --- & 0.35 \\
+Mean channel size & Full sample & 1.019 [1.004, 1.035] & --- & --- & 0.32 \\
+\midrule
+Mean channel size & No geodata & 1.140 [1.122, 1.159] & -0.146 [-0.159, -0.132] & --- & 0.32 \\
+Mean channel size & Geodata & 0.934 [0.906, 0.962] & -0.236 [-0.260, -0.212] & --- & 0.38 \\
+Mean channel size & Full sample & 1.066 [1.050, 1.082] & -0.163 [-0.175, -0.152] & --- & 0.33 \\
+\midrule
+Capacity & No geodata & 2.228 [2.210, 2.246] & --- & $p<0.001$ & 0.66 \\
+Capacity & Geodata & 1.959 [1.930, 1.987] & --- & $p<0.001$ & 0.73 \\
+Capacity & Full sample & 2.131 [2.115, 2.148] & --- & $p<0.001$ & 0.68 \\
+\midrule
+Capacity & No geodata & 2.255 [2.236, 2.274] & -0.083 [-0.096, -0.070] & $p<0.001$ & 0.66 \\
+Capacity & Geodata & 1.979 [1.950, 2.009] & -0.151 [-0.174, -0.127] & $p<0.001$ & 0.74 \\
+Capacity & Full sample & 2.158 [2.141, 2.175] & -0.092 [-0.103, -0.081] & $p<0.001$ & 0.68 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. All variables are log-transformed; HC1 robust standard errors. Because capacity is degree times mean channel size (divided by two), the degree coefficient in the capacity model equals one plus the degree coefficient in the channel size model, up to the log transform and averaging over snapshots. --- = not included in this model.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

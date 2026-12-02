@@ -17,5 +17,5 @@ dependencies = [
     "openpyxl",
     "statsmodels",
     "scipy",
-    "apatools@git+https://github.com/ellariel/apatools@development",
+    "apatools[lm]>=0.3.0",
 ]

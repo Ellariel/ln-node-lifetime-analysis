@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity of the key coefficients to the geolocation sample}
+\label{tab_ipw}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+Coefficient & No geodata & Geodata & \makecell{Geodata,\\IPW} & Full sample \\ \midrule
+$H_1$: Lifetime $\rightarrow$ Capacity ($c$) & \makecell{0.210*** \\ {[0.190, 0.230]}} & \makecell{0.046* \\ {[0.005, 0.087]}} & \makecell{0.111*** \\ {[0.075, 0.148]}} & \makecell{0.205*** \\ {[0.186, 0.223]}} \\
+$H_2'$: Lifetime $\rightarrow$ Degree ($a$) & \makecell{0.130*** \\ {[0.123, 0.137]}} & \makecell{0.099*** \\ {[0.082, 0.117]}} & \makecell{0.103*** \\ {[0.091, 0.116]}} & \makecell{0.138*** \\ {[0.131, 0.145]}} \\
+$H_2''$: Degree $\rightarrow$ Capacity ($b$) & \makecell{2.255*** \\ {[2.236, 2.274]}} & \makecell{1.979*** \\ {[1.950, 2.009]}} & \makecell{2.118*** \\ {[2.088, 2.148]}} & \makecell{2.158*** \\ {[2.141, 2.175]}} \\
+$H_2''$: Lifetime $\rightarrow$ Capacity ($c'$) & \makecell{-0.083*** \\ {[-0.096, -0.070]}} & \makecell{-0.151*** \\ {[-0.174, -0.127]}} & \makecell{-0.107*** \\ {[-0.132, -0.082]}} & \makecell{-0.092*** \\ {[-0.103, -0.081]}} \\
+$H_3$: Lifetime $\times$ Degree ($\beta_3$) & \makecell{-0.035* \\ {[-0.069, -0.001]}} & \makecell{0.075** \\ {[0.024, 0.127]}} & \makecell{0.061* \\ {[0.009, 0.114]}} & \makecell{-0.058*** \\ {[-0.088, -0.029]}} \\
+\midrule
+$N$ & 27564 & 7917 & 7917 & 35481 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. OLS (WLS for IPW) with HC1 standard errors and log-transformed variables; $\beta_3$ from the model with centred predictors. IPW: geolocated nodes are weighted by the stabilised inverse of their estimated probability of being geolocated (flexible logit on lifetime, degree and capacity), so that the weighted geolocated sample matches the observable composition of the full network. This corrects selection on observables only. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

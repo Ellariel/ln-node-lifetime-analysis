@@ -1,6 +1,17 @@
 # manual
 *.json
 uv.lock
+*.blg*
+*.fls*
+*.fdb*
+*.out*
+*.sync*
+*.gz
+*.aux
+*.bbl*
+*.bkp*
+#paper/
+*_*.md
 data/
 
 # Byte-compiled / optimized / DLL files

@@ -16,7 +16,7 @@ You can reproduce the analysis and figures directly by running:
 analysis.ipynb
 ```
 
-from the root directory.
+from the root directory (requires `apatools>=0.3.0` from PyPI; see `pyproject.toml`). The notebook writes the LaTeX tables to `paper/tables/` and the figures to `results/`. Helper functions (model specifications, bootstrap routines, table formatting) are in `src/analysis_lib.py`. The mediation and quantile-regression bootstraps use several CPU cores; the quantile bootstrap is cached in `results/qlm_boot.npz`.
 
 ## Full Data Pipeline (Optional)
 
@@ -32,6 +32,7 @@ All input data, intermediate outputs, and final results should be stored in the 
 | 1. Data acquisition | Manual download, see also [[github]](https://github.com/ellariel/ln-data-preparation).                                                                                                  |
 | 2. Geo-processing   | `geocode.py` (retrieves geolocation data via API) <br> `geonodes.py` (assigns geodata to nodes across snapshots) |
 | 3. Data cleaning    | `nodes.py` (filters and aggregates node-level information)                                                       |
+| 4. Dataset assembly | `data.py` (merges node variables incl. mean channel size and GDP per capita into `results/data.csv`)           |
 
 ## Notes
 

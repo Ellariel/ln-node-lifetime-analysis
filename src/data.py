@@ -51,6 +51,32 @@ df["log_mean_degree"] = log_transform(df["mean_degree"])
 df["log_lifetime"] = log_transform(df["lifetime"])
 df["log_mean_shared_capacity"] = log_transform(df["mean_shared_capacity"])
 
+# Mean channel size per node: average over snapshots of (2 * shared capacity / degree),
+# i.e. the average capacity of the channels incident to the node in a snapshot.
+snap = pd.read_csv(
+    os.path.join(data_dir, "nodes.csv"),
+    sep=";",
+    usecols=["timestamp", "node", "shared_capacity", "degree"],
+    dtype={"shared_capacity": np.float64, "degree": np.float64},
+    low_memory=False,
+)
+snap = snap[snap["degree"] > 0]
+snap["channel_size"] = 2 * snap["shared_capacity"] / snap["degree"]
+cs = (
+    snap.groupby("node")
+    .agg(
+        mean_channel_size=("channel_size", "mean"),
+        n_snapshots=("timestamp", "nunique"),
+    )
+    .reset_index()
+)
+del snap
+df = pd.merge(df, cs, on="node", how="left")
+df["log_mean_channel_size"] = log_transform(df["mean_channel_size"])
+
+# Region identifiers must be unique across countries (region names can repeat)
+df["region_id"] = df["country"] + "|" + df["region"]
+
 f_data = pd.merge(df, c_data, on=["country"], how="left").drop(["node"], axis=1)
 print(f"Number of items: {len(f_data)}")  # 39159
 f_data.to_csv(os.path.join(results_dir, "data.csv"), index=True)

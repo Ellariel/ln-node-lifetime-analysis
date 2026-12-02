@@ -1,0 +1,610 @@
+%% https://dl.acm.org/journal/toit
+\documentclass[manuscript]{acmart}
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage[export]{adjustbox}
+\usepackage{threeparttable} %[flushleft][
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage{lscape}
+\usepackage{tabularray}
+
+
+
+\settopmatter{printfolios=true,printccs=false,printacmref=false}
+\renewcommand\keywords[1]{}
+
+
+\setcopyright{none} %acmlicensed
+\copyrightyear{}
+\acmYear{}
+\acmDOI{}
+
+%%
+%% These commands are for a JOURNAL article.
+\acmJournal{toit}
+\acmVolume{1}
+\acmNumber{1}
+\acmArticle{1}
+\acmMonth{1}
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+
+\begin{document}
+
+\title{Shared Channel Capacity and Node Lifetime: An Empirical Study of the Lightning Network}
+
+\author{Danila Valko}
+\email{danila.valko@offis.de}
+\orcid{0000-0002-8058-7539}
+\affiliation{%
+  \institution{Carl von Ossietzky Universität Oldenburg}
+  \city{Oldenburg}
+  %\state{Lower Saxony}
+  \country{Germany}
+  %\address{Ammerl\"ander Heerstraße 114-118}
+}
+\affiliation{%
+  \institution{OFFIS – Institute for Information Technology}
+  \city{Oldenburg}
+  %\state{Lower Saxony}
+  \country{Germany}
+  %\address{Escherweg 2}
+}
+
+
+\author{Jorge Marx Gómez}
+\email{jorge.marx.gomez@uol.de}
+\orcid{0000-0002-7833-7549}
+\affiliation{%
+  \institution{Carl von Ossietzky Universität Oldenburg}
+  \city{Oldenburg}
+  %\state{Lower Saxony}
+  \country{Germany}
+  %\address{Ammerl\"ander Heerstraße 114-118}
+}
+
+\renewcommand{\shortauthors}{Valko et al.}
+%%
+%% Article type: Research, Review, Discussion, Invited or position
+\acmArticleType{Research}
+
+\begin{abstract}
+The Lightning Network (LN) is a payment channel network that enables off-chain Bitcoin transactions. Prior studies have documented its structure and the concentration of liquidity, but they report mostly pairwise, descriptive associations between node characteristics such as lifetime, connectivity (degree) and shared channel capacity. Using a multi-year series of LN topology snapshots (2019--2023), we go beyond these associations and make four new contributions. First, we show that the degree--capacity relationship is more than an accounting identity: the degree elasticity of capacity of about two is accompanied by a degree elasticity of mean channel size close to one, i.e., highly connected nodes also operate systematically larger channels. Second, we identify the lifetime--degree--capacity pathway as an inconsistent (competitive) mediation and quantify it with bootstrap confidence intervals: the indirect effect through degree is positive (0.30 in the full sample, 95\% CI [0.28, 0.31] on the log scale) but is offset by a negative direct association, which is largely explained by long-lived nodes operating smaller channels at a given degree. Third, we treat the selection into the geolocated sample explicitly: geolocated nodes are longer-lived, larger and better connected, and the interaction of lifetime and degree differs in sign between nodes with and without geolocation, a difference that weighting for observable composition does not remove. Fourth, quantile regressions with bootstrap inference show that this interaction is heterogeneous across the capacity distribution, so that the results are sample-sensitive and do not establish that lifetime and connectivity reinforce each other. Within the geolocated nodes, the effects of lifetime and degree vary across countries, whereas gross domestic product (GDP) per capita is only moderately and not robustly associated with capacity. The findings are associations in cross-sectional node-level data and apply to geolocatable nodes where geographic information is involved.
+\end{abstract}
+%%
+%% Links to code and data
+\acmCodeLink{}
+\acmDataLink{}
+%%
+%% Authors' contribution
+\acmContributions{DV and JMG designed the study; DV conducted the experiments and analysed the results, all authors participated in writing the manuscript.}
+%%
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10003033.10003034</concept_id>
+       <concept_desc>Networks~Network architectures</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10003033.10003068.10003078</concept_id>
+       <concept_desc>Networks~Network economics</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10003033.10003083.10003094</concept_id>
+       <concept_desc>Networks~Network dynamics</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[300]{Networks~Network architectures}
+\ccsdesc[500]{Networks~Network economics}
+\ccsdesc[300]{Networks~Network dynamics}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\keywords{Payment Channel Network, Lightning Network, Capacity, Node Lifetime}
+
+%\received{20 February 2007}
+%\received[revised]{12 March 2009}
+%\received[accepted]{5 June 2009}
+
+
+\maketitle
+
+\section{Introduction}
+
+The Lightning Network (LN) has emerged as a prominent second-layer solution designed to address scalability limitations of the Bitcoin blockchain by enabling fast and low-cost off-chain transactions\cite{R040}. By relying on a network of payment channels, the LN allows participants to route payments through interconnected nodes without recording every transaction on-chain. As a result, the efficiency and reliability of the network depend critically on its structural and economic properties, including node connectivity, liquidity allocation, and participation dynamics\cite{R273, Divakaruni2023}.
+
+A growing body of research has documented that the LN exhibits highly uneven structural characteristics, such as heavy-tailed degree and capacity distributions, as well as substantial churn in node participation\cite{R202, R337}. While these studies provide valuable descriptive insights, they largely focus on individual aspects of the network in isolation. In particular, the joint relationship between node lifetime, connectivity (degree), and liquidity (capacity) remains insufficiently understood. This gap is especially relevant, as these characteristics are likely interdependent: nodes that remain active for longer may accumulate connections and liquidity over time, while highly connected nodes may benefit disproportionately from network effects.
+
+Furthermore, the LN is not only a technical system but also a socio-economic network embedded in a global environment. Nodes are geographically distributed and operate under heterogeneous economic and infrastructural conditions\cite{R323, Zabka2021}. However, the role of such contextual factors, especially at the country and regional levels, has received limited empirical attention\cite{ValkoMarxGomezReview2025}. Moreover, relationships between node-level variables have mostly been reported as pairwise associations, and the mechanisms linking them (for example, whether connectivity transmits the effect of longevity on liquidity, or whether larger nodes simply open larger channels) have received little formal attention.
+
+To address these gaps, this study examines the relationships between node lifetime, degree, and shared channel capacity in the LN. Some of these relationships are expected (longer-lived and better-connected nodes hold more capacity) and serve as a baseline. The study aims at the less obvious questions: (i) how much of the degree--capacity relationship is mechanical, because capacity is the sum of channel capacities, and how much reflects hubs operating systematically larger channels; (ii) whether degree transmits the effect of lifetime on capacity, tested with a bootstrap estimate of the indirect effect; (iii) whether the interaction of lifetime and degree is stable across the capacity distribution and across the geolocated and non-geolocated parts of the network; and (iv) how far geographic structure and country-level economic conditions matter, given that only a selected subset of nodes can be geolocated.
+
+Using a multi-year series of LN topology snapshots, we combine regression, bootstrap mediation, moderation, quantile regression and mixed-level models. Our contributions are: (1) a decomposition showing that the large degree elasticity of capacity is accompanied by a systematically larger mean channel size of highly connected nodes, which is more informative than the partly definitional degree--capacity association; (2) a formal analysis of the lifetime--degree--capacity pathway that identifies inconsistent (competitive) mediation rather than simple mediation; (3) an explicit treatment of the selection into the geolocated sample, showing that the geographic subsample differs systematically from the rest of the network; and (4) a distributional (quantile) analysis of the lifetime--degree interaction with formal tests of its heterogeneity. Table~\ref{tab_related} positions these contributions with respect to prior work. The following section reviews prior work on the structure, dynamics, and geographic distribution of the LN.
+
+\section{Related work}
+
+A growing body of empirical research investigates the structural and economic properties of the LN, with particular attention to its evolution, topology, and liquidity distribution\cite{ValkoMarxGomezReview2025}. Early measurement studies like~\cite{R033, R040, R156, R064, R212, R155} provide foundational insights into the network’s development, documenting its rapid growth, dynamic participation, and evolving connectivity patterns. These works show that the LN is highly dynamic, with frequent node entry and exit, and emphasize the importance of longitudinal analysis for understanding its behaviour.
+
+A central focus of the related literature is the topological structure and degree distribution of the LN. Studies like~\cite{R039, R202, R337, R182} demonstrate that the network exhibits scale-free characteristics, with a highly skewed degree distribution and the emergence of hub nodes. These hubs play a critical role in maintaining connectivity and routing efficiency but also introduce centralization risks. %The persistence of heavy-tailed degree distributions across snapshots suggests that preferential attachment and cumulative advantage mechanisms are at work in network formation.
+
+Related to topology, several studies examine capacity distribution or liquidity concentration. For example~\cite{R182, R273, R232, R064}, find that channel capacity is highly concentrated, with a small number of nodes controlling a large share of total liquidity. This unequal distribution has important implications for routing performance, fee markets, and systemic resilience\cite{R155, R272, R073}. Other work, such as~\cite{R014, R358, Guasoni2025} focuses on liquidity management and routing efficiency, but typically treats capacity as a given rather than explaining its determinants\cite{ValkoMarxGomezReview2025}.
+
+Another important strand of research addresses node and channel lifetime as well as network churn. Measurement-based analyses, including~\cite{R282, R337}, show that many nodes and channels are short-lived, while a smaller subset remains active over extended periods. These findings highlight the importance of temporal dynamics in the LN. However, existing studies largely provide descriptive statistics on lifetime and churn, without systematically linking these factors to other node-level outcomes such as degree or capacity.
+
+A smaller but growing literature explores the geographical distribution of LN nodes. Studies such as~\cite{R202, Zabka2021, R124, R323, R064} show that nodes are geographically clustered, often in economically developed regions and urban centres. While these works suggest that infrastructure and economic conditions may influence network participation, there is very limited empirical research directly examining this relationship, for instance, between macroeconomic indicators (e.g., gross domestic product (GDP) per capita) and node-level variables such as capacity or liquidity allocation\cite{ValkoMarxGomezReview2025}. Most economic analyses of the LN instead focus on micro-level incentives, such as routing fees and profitability, leaving broader economic determinants largely unexplored.
+
+From a methodological perspective, the literature is dominated by descriptive network analysis, simulation, and optimization approaches. To the best of our knowledge, studies that employ hierarchical or multilevel modelling to account for the nesting of nodes within regions and countries are rare. Geographic heterogeneity is acknowledged in the geographic studies above, but is seldom modelled jointly with node-level characteristics. Existing work typically focuses on pairwise associations, such as the relationship between topology and performance\cite{R182, R323}, and, to the best of our knowledge, does not formally decompose effects into direct and indirect pathways or examine interaction effects between node-level variables. For further overview we refer to~\cite{ValkoMarxGomezReview2025}.
+
+In summary, prior research has established that the LN exhibits heavy-tailed degree and capacity distributions, strong centralization tendencies, and highly dynamic participation patterns. Many of the relationships we examine at the node level (for example, that well-connected and long-lived nodes hold more capacity) are therefore expected and are treated here as a baseline rather than as findings. What is less well understood is how lifetime, degree, and shared channel capacity are jointly related, how much of the degree--capacity relationship reflects larger channels rather than more channels, and how robust these relationships are across the geolocated and non-geolocated parts of the network. Table~\ref{tab_related} summarizes how this study differs from the closest prior work.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison with the closest prior empirical studies of the Lightning Network}
+\label{tab_related}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{p{3.6cm} p{3.6cm} c c c c c}
+\toprule
+\textbf{Study} & \textbf{Focus} & \textbf{Lifetime / churn} & \textbf{Degree--capacity} & \textbf{Geography} & \textbf{Indirect / interaction effects} & \textbf{Selection of geodata} \\
+\midrule
+Martinazzi~\cite{R033}; Seres et al.~\cite{R040} & Early topology and growth & partly & partly & -- & -- & -- \\
+Lin et al.~\cite{R073} & Centralisation of the network & -- & \checkmark & -- & -- & -- \\
+Zabka et al.~\cite{R202, R337} & Nodes, channels, centrality & partly & \checkmark & partly & -- & -- \\
+Zabka et al.~\cite{Zabka2021} & Node classification and geography & -- & partly & \checkmark & -- & -- \\
+Gr\"otschla et al.~\cite{R282} & Channel lifecycle & \checkmark & -- & -- & -- & -- \\
+Valko and Kudenko~\cite{R323} & Geography and network performance & -- & -- & \checkmark & -- & -- \\
+\midrule
+\textbf{This study} & Node lifetime, degree, channel size, capacity & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. \checkmark\ = studied explicitly; partly = touched upon, mainly descriptively; -- = not addressed, to the best of our knowledge. The classification is based on the cited works' stated scope and may not be exhaustive; see~\cite{ValkoMarxGomezReview2025} for a broader review.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}
+
+\section{Research design and hypotheses}
+
+This study adopts an exploratory perspective. We formalize three expectations as testable hypotheses. The first, and the first step of the second, are intuitive and serve as a baseline: nodes that stay longer have more opportunities to open channels and to commit liquidity, so that positive associations with degree and capacity are expected. The substantive questions are what remains of these associations once connectivity is accounted for, and how stable the results are.
+
+First, longer-lived nodes have more time to accumulate liquidity. Node lifetime is therefore expected to be positively associated with shared channel capacity ($H_1$, total effect).
+
+Second, this accumulation is expected to operate through the formation of new payment channels. Node degree is therefore expected to transmit part of the effect of lifetime on capacity ($H_2$): longer node lifetime is associated with higher degree ($H_2'$), which in turn is associated with higher capacity ($H_2''$). Because the direct and the indirect effects may have different signs, we do not presuppose simple (consistent) mediation and estimate the indirect effect with bootstrap confidence intervals. Since capacity is the sum of the capacities of the incident channels, the degree--capacity association is partly definitional; we therefore additionally examine whether highly connected nodes also operate larger channels (exploratory question $E_1$).
+
+Third, node degree may act as a moderator, altering the strength or direction of the relationship between lifetime and capacity. Given the preferential attachment tendencies of the LN, we hypothesize that the association between lifetime and capacity depends on node degree, implying a non-zero interaction effect between lifetime and degree ($H_3$). Because the sign of this interaction may differ across subpopulations, we examine it across the capacity distribution and across the geolocated and non-geolocated nodes, and we treat the differences between these subsamples as an empirical question (exploratory question $E_2$).% rather than assuming that the geolocated nodes are a random subset.
+
+Based on these hypotheses, we define a conceptual model of the tested relationships (Fig.~\ref{fig01}).
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[scale=0.25, center]{fig01.pdf}
+\caption{Conceptual Model}\label{fig01}
+\Description{A conceptual model diagram.}
+
+\par\vspace{0.5em}{\raggedright\noindent\footnotesize 
+    Note. Dashed = exploratory.
+\par}
+
+\end{figure*}
+
+
+
+\section{Methods}
+\subsection{Data source}
+
+This study relies on a public dataset of LN topology snapshots, reconstructed from an archive, comprising more than 35 million LN gossip messages collected between 2018 and 2023 using dedicated LN nodes\cite{lngossip}. The source dataset consists of 336 network snapshots spanning January 2019 to July 2023, providing near-continuous coverage of LN evolution over almost five years\cite{datapaper2025}. To ensure reliability, key network statistics (e.g., number of nodes, channels and network diameter) were benchmarked against independent sources such as \textit{BitcoinVisuals} and \textit{mempool.space}. Statistical tests confirmed that the dataset captures the overall dynamics of the LN with reasonable accuracy despite inherent limitations of observational data, see~\cite{datapaper2025} for further details.
+
+To incorporate spatial information, nodes in the snapshots were geolocated and mapped to country and region based on publicly available IP addresses using an external geocoding service. Geographical coverage is inherently partial due to the widespread use of privacy-preserving technologies such as The Onion Router (Tor), which obscure node locations. Over time, the share of geolocatable nodes declines from roughly 40\% to about 15\% with an average of approximately 39\% across the time frame. Nevertheless, validation against external benchmarks showed strong alignment in country-level distributions (with a root mean square deviation for geolocation accuracy of 0.57\% and the Spearman correlation between the snapshots and country-level reference values of 0.98), indicating that the country-level distribution of the geolocated nodes approximates the reference values. This validation concerns the geographic distribution of nodes, not the representativeness of geolocated nodes with respect to node characteristics such as lifetime, degree and capacity, which differ between geolocated and non-geolocated nodes (Section~\ref{sec_selection}); for details see \cite{datapaper2025}.
+
+Overall, the source dataset\cite{dataset2025, datapaper2025} represents a large-scale, independently validated source of LN topology and geographic information, enabling the analysis of both network dynamics and cross-country heterogeneity. Based on this dataset, we construct a set of node-level variables capturing connectivity, capacity, and temporal persistence, which are described in the following subsection.
+
+\subsection{Main variables}
+
+This study focuses on three key node-level characteristics of the LN: \textit{Degree}, \textit{Capacity} and \textit{Lifetime}, complemented by the derived \textit{Mean channel size}. These variables are derived through a multi-step data preparation pipeline applied to the reconstructed sequence of network topology snapshots referenced above.
+
+\subsubsection{Variable construction pipeline}
+
+We begin by extracting the full list of nodes from each available network snapshot (downloaded from \cite{dataset2025, datapaper2025}), tagging each observation with the corresponding snapshot date. This longitudinal structure allows us to track node activity over time and construct consistent node-level measures.
+
+Node degree is defined as the total number of channels connected to a node in a given snapshot, accounting for both incoming and outgoing connections.
+
+Node capacity is measured as the total liquidity controlled by a node, operationalized as the sum of half the capacity of all channels incident to the node. 
+Formally, for a graph snapshot $G=(V,E)$, the shared capacity of node $v \in V$ is defined as:
+\begin{equation} \label{eq01}
+\begin{split}
+Capacity(v) = \frac{1}{2}\sum_{e \in E_v} capacity[e],
+\end{split}
+\end{equation}
+where $E_v \subseteq E$ denotes the set of channels connected to node $v$. This formulation reflects the fact that channel capacity is shared between two endpoints.
+
+Since capacity is the sum over the incident channels, it can be written as $Capacity(v) = \frac{1}{2}\,Degree(v)\cdot \overline{cap}(v)$, where $\overline{cap}(v)$ is the mean capacity of the channels incident to $v$ (\textit{mean channel size}). In logarithms, $\log Capacity = \log Degree + \log \overline{cap} - \log 2$. A positive association between degree and capacity is therefore partly expected by construction, and a degree coefficient above one in a log--log regression indicates that nodes with more channels also operate larger channels. We compute the mean channel size per snapshot as $2\,Capacity(v)/Degree(v)$ and average it over snapshots in the same way as degree and capacity.
+
+Degree, capacity and mean channel size are first computed at the snapshot level and then averaged for each node across all observed snapshots. This averaging step provides stable estimates that mitigate short-term fluctuations in network structure. It also condenses the time dimension into one observation per node, so that the analysis is cross-sectional in nature; we therefore interpret all results as associations between node-level characteristics rather than as within-node dynamics.
+
+Node lifetime is constructed differently, capturing the temporal persistence of a node in the network. Specifically, lifetime is defined as the number of days between the first and the last snapshot in which a node appears. This measure approximates the duration of a node's observable participation in the LN. It is bounded by the observation window (January 2019 to July 2023) and is censored for nodes that were already present in the first snapshot or are still present in the last one.
+
+\subsubsection{Data filtering and sample construction}
+
+Following variable construction, we apply a series of consistency filters to ensure data quality. We remove nodes with implausible or incomplete characteristics, including nodes with zero degree (1.8\%), zero capacity (6.6\%), or zero lifetime (1.8\%). After filtering, the final dataset consists of 35,481 unique nodes, representing the full analytical sample. Among these, 7,917 nodes are successfully geolocated and assigned to specific countries and regions, while the remaining 27,564 nodes lack geographical information.
+
+It is important to emphasize here that the constructed variables represent \textit{observable proxies} rather than exact measures of underlying node characteristics. Their accuracy is constrained by the temporal coverage and partial observability of the LN, as well as by the snapshot-based reconstruction approach. These limitations are discussed in detail in the corresponding subsection. Nevertheless, the empirical distributions of degree, capacity, and lifetime (heavy-tailed degree and capacity with few hubs and many short-lived nodes) are consistent with patterns documented in prior studies\cite{R202, R337, R182, R273, R282}, providing additional confidence in their validity for analysis.
+
+Finally, all three variables exhibit heavy-tailed distributions (as further demonstrated in the results section) -- a well-known property of financial and network data. To address potential estimation biases, we use the transformation $\log_{10}(1+x)$ of these variables in regression analyses, which is defined for zero values. For ease of exposition, however, variable names and model specifications are presented without explicit log notation, unless otherwise stated. In the interaction models, lifetime and degree are centred at their full-sample means before the product term is formed, so that the main effects are interpretable as effects at the mean of the other variable (the interaction coefficient is unaffected by centring).
+
+
+
+\subsection{Analytical strategy}
+
+\subsubsection{Moderation and mediation analysis}
+
+Moderation and mediation analysis provide complementary perspectives on the relationships between variables. Mediation focuses on identifying the underlying mechanism through which an independent variable affects a dependent variable, by introducing an intermediate (mediating) variable that transmits this effect. In contrast, moderation examines whether the strength or direction of the relationship between an independent and a dependent variable depends on the level of a third variable (the moderator), typically captured through an interaction term.
+
+Formally, mediation is assessed by decomposing the total effect $c$ into a direct effect $c'$ and an indirect effect $a \times b$, where $a$ is the effect of lifetime on the mediator (degree) and $b$ the effect of the mediator on capacity, controlling for lifetime. If the direct and indirect effects have opposite signs, the mediator acts as a suppressor and the mediation is called inconsistent or competitive\cite{MacKinnon2000}; in that case the total effect can be smaller than the indirect effect, and a ``proportion mediated'' is not meaningful. We therefore report $c$, $c'$, $a$, $b$ and $a \times b$ with 95\% percentile bootstrap confidence intervals\cite{Preacher2008} (5,000 resamples). The bootstrap resamples nodes; for the geolocated sample we also resample countries (cluster bootstrap) and, additionally, remove region fixed effects by within-region transformation. Moderation is evaluated by including an interaction term between the independent variable and the moderator, allowing the marginal effect to vary across different levels of the moderating variable.
+
+Mediation and moderation effects are estimated within a regression framework. We employ Ordinary Least Squares (OLS) linear models to estimate direct, indirect, and interaction effects. To account for potential heteroscedasticity and the presence of outliers, we additionally estimate Robust Linear Models (RLM) with a Hampel M-estimator, and Quantile Linear Models (QLM)\cite{Koenker1978}, ensuring that the results are not driven by deviations from standard OLS assumptions. Table~\ref{tab01} presents a summary of this analytical strategy, where $\beta_1$, $\beta_2$, and $\beta_3$ represent relationships in question.
+
+
+\begin{table}[ht]
+\centering
+\caption{Hypotheses and Corresponding Specifications}
+\label{tab01}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{4.3cm} p{4cm} p{4.8cm}}% p{4.5cm}}
+\toprule
+\textbf{Purpose \& Hypothesis} & \textbf{Relationship} & \textbf{Formula}\\% & \textbf{Interpretation} \\
+\midrule
+
+Total effect ($H_1$).
+& Lifetime $\rightarrow$ Capacity 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \epsilon$ \\
+%& Tests whether lifetime directly predicts capacity. \\
+
+Step 1 of mediation analysis ($H_2'$).
+& Lifetime $\rightarrow$ Degree 
+& $\text{Degree} = \beta_0 + \beta_1 \text{Lifetime} + \epsilon$ \\
+%& Tests whether lifetime predicts degree (mediator). \\
+
+Step 2 of mediation analysis ($H_2''$).
+& Degree $\rightarrow$ Capacity (controlling for Lifetime) 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \beta_2 \text{Degree} + \epsilon$ \\
+%& Tests whether degree mediates the lifetime--capacity relationship \\
+
+Indirect effect ($H_2$).
+& Lifetime $\rightarrow$ Degree $\rightarrow$ Capacity
+& $a \times b$, with $a=\beta_1$ of $H_2'$ and $b=\beta_2$ of $H_2''$; bootstrap 95\% CI \\
+
+Degree--capacity decomposition ($E_1$).
+& Degree $\rightarrow$ Mean channel size
+& $\text{ChannelSize} = \beta_0 + \beta_1 \text{Degree} + \epsilon$; $\beta_1^{Capacity}=1+\beta_1^{ChannelSize}$ \\
+
+Moderation analysis ($H_3$).
+& Lifetime $\times$ Degree $\rightarrow$ Capacity 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \beta_2 \text{Degree} + \beta_3 (\text{Lifetime} \times \text{Degree}) + \epsilon$ \\
+%& Significant $\beta_3$ indicates moderation effect \\
+
+%Lifetime $\times$ Degree $\rightarrow$ Capacity (moderated mediation) 
+%& Combined effect 
+%& Estimated via PROCESS macro or SEM 
+%& Tests whether mediation depends on degree levels \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\subsubsection{Degree, channel size and capacity}
+
+Because capacity equals half the product of degree and mean channel size, we estimate the log--log regressions of mean channel size and of capacity on degree (with and without lifetime), and test whether the degree elasticity of capacity differs from one. We also repeat the mediation analysis with two parallel mediators, degree and mean channel size, to see through which of the two components lifetime is associated with capacity.
+
+\subsubsection{Geographic structure: fixed effects and mixed-level models}
+
+Since our data includes geolocated nodes, with nodes nested within regions and regions nested within countries, it is reasonable to assume that baseline node capacity may vary systematically across these geographical units. To account for this structure, it is possible to (i) estimate common regression specifications (see Table~\ref{tab01}) with fixed effects or (ii) use mixed-level models. These specifications are robustness checks of the node-level relationships; they are not intended as separate hypotheses.
+
+The inclusion of fixed effects for countries and regions captures systematic differences in baseline node capacity across geographical units by introducing a dummy variable for each country, and for each region (region identifiers are unique within countries, so that the region dummies also absorb the country effects). Such fixed effects account for unobserved heterogeneity across these levels, ensuring that the estimated relationships between node lifetime, degree, and capacity are not confounded by location-specific factors. OLS standard errors of the geolocated models are clustered by country.
+
+By incorporating country and region fixed effects, we can test our hypotheses while controlling for all stable characteristics associated with the nodes' geographic units, see full specifications in the Table~\ref{tab02}.
+
+\begin{table}[ht]
+\centering
+\caption{Fixed Country and Region Effects Specifications}
+\label{tab02}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{1.8cm} p{5.5cm} p{6.5cm}}
+\toprule
+\textbf{Hypothesis} & \textbf{Formula} & \textbf{Explanation} \\
+\midrule
+
+$H_1$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether lifetime predicts capacity controlling for country ($\gamma_k$) and region ($\delta_{jk}$) fixed effects. $i$, $j$ and $k$ denote nodes ($i$) nested in regions ($j$) nested in countries ($k$).\\
+
+$H_2'$
+& $\text{Degree}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether lifetime predicts degree, controlling for geographic fixed effects. \\
+
+$H_2''$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \beta_2 \text{Degree}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests if degree mediates the effect of lifetime on capacity, controlling for geographic fixed effects. \\
+
+$H_3$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \beta_2 \text{Degree}_{i} + \beta_3 (\text{Lifetime}_{i} \times \text{Degree}_{i}) + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether the effect of lifetime on capacity depends on degree, controlling for geographic fixed effects. \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+While this approach captures common fixed effects across observations, it does not explicitly model random variation in intercepts attributable to different hierarchical levels. For this purpose we estimate Mixed-Level (hierarchical) regression Models (MLM), which allow us to include both fixed effects for global predictors and random intercepts for nested groups.
+
+In particular, by including random intercepts for regions nested within countries, we can account for the fact that nodes within the same region or country may share unobserved characteristics differently influencing their capacity (e.g., specific infrastructural, economical or environmental conditions). This approach also enables us to test the hypotheses while controlling for potential clustering effects, see full specifications in the Table~\ref{tab03}.
+
+Random intercepts capture differences in the baseline level across geographic units; they do not show that the effects of lifetime or degree themselves differ across them. We therefore additionally estimate (i) models with country-specific random slopes for lifetime and degree, compared with the random-intercept model by likelihood-ratio tests, and (ii) cross-level interactions of lifetime and degree with GDP per capita, which test whether the effects vary systematically with the economic context.
+
+\begin{table}[ht]
+\centering
+\caption{Mixed-level Specifications}
+\label{tab03}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{1.8cm} p{5.5cm} p{6.5cm}}
+\toprule
+\textbf{Hypothesis} & \textbf{Formula} & \textbf{Explanation} \\
+\midrule
+
+$H_1$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether lifetime predicts capacity, controlling for random effects at country ($u_{0k}$) and region ($u_{0jk}$) levels. $ijk$ denotes nodes ($i$) nested in regions ($j$) nested in countries ($k$). \\
+
+$H_2'$
+& $\text{Degree}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether lifetime predicts degree while accounting for hierarchical structure. \\
+
+$H_2''$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + \beta_2 \text{Degree}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests if degree mediates the effect of lifetime on capacity with hierarchical structure. \\
+
+$H_3$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + \beta_2 \text{Degree}_{ijk} + \beta_3 (\text{Lifetime}_{ijk} \times \text{Degree}_{ijk}) + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether the effect of lifetime on capacity depends on degree while accounting for country and region random effects. \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\subsubsection{Selection into the geolocated sample}\label{sec_ipw}
+
+Nodes can only be geolocated if they publish a clearnet IP address, whereas nodes behind privacy-preserving technologies cannot. The geolocated nodes are therefore a selected subset of the network, and the geographic and economic analyses cannot be taken to generalize to the full network without further checks. We (i) compare the distributions of lifetime, degree, capacity and mean channel size of nodes with and without geolocation (Kolmogorov--Smirnov statistics and Cliff's $\delta$ as an effect size), (ii) model the probability of being geolocated by a logit regression on the three node characteristics, and (iii) re-estimate the key coefficients in the geolocated sample with inverse-probability weights (IPW)\cite{Seaman2013} derived from a flexible logit model, so that the weighted geolocated sample reproduces the observable composition of the full network. This corrects for selection on observables only; selection on unobservables cannot be ruled out.
+
+\subsubsection{Heterogeneity of the interaction}
+
+To examine whether the interaction between lifetime and degree varies across the capacity distribution, we estimate quantile regressions for the deciles from the 10th to the 90th percentile in the geolocated, the non-geolocated and the full sample. Confidence intervals are percentile intervals from a nonparametric bootstrap that resamples nodes ($B=500$). We test the heterogeneity of the interaction coefficient formally by the bootstrap distribution of the difference between the 90th and the 10th percentile coefficients, of the difference between the geolocated and the non-geolocated sample at selected quantiles, and by a three-way interaction (lifetime $\times$ degree $\times$ geolocation indicator) in the full sample. In addition, we plot the marginal effect of lifetime on capacity as a function of degree.
+
+\subsubsection{Robustness to country-level conditions}
+
+As noted above, country-specific economic, infrastructural, and institutional conditions may influence both the development of the LN and the characteristics of individual nodes. In particular, macroeconomic factors such as economic growth or downturns may affect the amount of available liquidity, while infrastructural and regulatory environments may shape node lifetime and participation dynamics.
+
+While fixed and random effects model specifications account for unobserved heterogeneity across geographical units, they do not explicitly incorporate measurable country-level characteristics. Including observable proxies for such conditions may therefore improve model interpretability and provide a more direct test of robustness.
+
+To address this, we incorporate GDP per capita, sourced from the World Bank database\cite{WorldBankGDPpC}, as a proxy for the level of economic, infrastructural and environmental development at the country level. Beyond reflecting economic output, GDP per capita is strongly correlated with broader development indicators such as the Global Competitiveness Index\cite{GCI}, the Human Development Index\cite{HDI}, and the Environmental Performance Index\cite{EPI}, as demonstrated in multiple cross-country studies\cite{Wang2022, Susnik2017}.
+
+To ensure comparability across countries and mitigate the influence of short-term policies and fluctuations, GDP per capita is averaged over the period 2019–2023, consistent with the time-frame of our main variables. This averaged variable is included in separate model specifications to assess the stability of the estimated relationships in the presence of an explicit country-level control. Because GDP per capita varies only between countries, it cannot be combined with country or region fixed effects; it is included in pooled (OLS, RLM) and mixed-level models. %Notably, in specifications that include country fixed effects, GDP per capita is largely absorbed by these effects due to its limited within-country variation over time.
+
+
+\subsubsection{Parameter estimation and goodness-of-fit considerations}
+
+OLS models are estimated by least squares and mixed-effects models by full maximum likelihood (not restricted maximum likelihood), which ensures comparability of information criteria across the specifications. Information criteria are compared only between models fitted to the same sample (the geolocated nodes).
+
+Model fit is primarily evaluated using the Akaike Information Criterion (\textit{AIC}) and the Bayesian Information Criterion (\textit{BIC}), both of which balance model fit and complexity by penalizing the number of estimated parameters. Lower values of these criteria indicate a better trade-off between goodness-of-fit and parsimony.
+
+Where applicable, we additionally report coefficients of determination ($R^2$). Depending on the model class, these include the standard $R^2$ for OLS and RLM models and the conditional $R^2$ for mixed-effects models. In the latter case, the conditional $R^2$ represents the variance explained by the full model, including both fixed and random effects. These $R^2$-type measures should be interpreted with caution, as they are not directly comparable across different model specifications and are most informative when used to compare models of the same type and structure.
+
+RLMs are estimated using M-estimators\cite{Fan2014}, which do not rely on a likelihood-based framework. Consequently, likelihood-based fit statistics such as \textit{AIC} and \textit{BIC} are not defined for these models. To ensure comparability across all model types, we therefore report scale-based error metrics, specifically the mean absolute error (\textit{MAE}) and the median absolute deviation (\textit{MAD}). These measures provide robust assessments of predictive accuracy and are less sensitive to outliers. Here, MAD is the median absolute deviation of the residuals.
+
+All computations and analyses are conducted in Python using the \texttt{statsmodels} package \cite{Seabold2010} through the \texttt{apatools} package (version 0.3.0)\cite{apatools}. %Regression tables are generated directly from the analysis notebook.
+
+
+\section{Results}
+
+\subsection{Distributions of node capacity, lifetime and degree}
+
+Figure~\ref{fig02} presents the empirical distributions of node capacity, lifetime, and degree for the two subsamples: nodes with geolocation information and nodes without it. All three variables exhibit strongly right-skewed, heavy-tailed distributions, which motivates the logarithmic transformation in the regression analyses.
+
+The left histogram of Figure~\ref{fig02} shows the distribution of node capacity (in satoshis). The majority of nodes operate with relatively low shared channel capacity, while a small number of nodes concentrate extremely large amounts of liquidity, reaching values on the order of $10^9$ satoshis. This pronounced skewness indicates a high level of inequality in liquidity allocation across the network. The middle histogram depicts the distribution of node lifetime (in days). Most nodes exhibit relatively short operational periods, while a smaller subset remains active for substantially longer durations (up to approximately 1,500 days and more). The right histogram presents the distribution of average node degree: most nodes maintain only a limited number of connections, while a few hubs reach degrees in the order of thousands.
+
+For all three variables, the Kolmogorov--Smirnov (K--S) statistics between nodes with and without geodata are 0.15 (capacity), 0.19 (lifetime) and 0.13 (degree), and all differences are statistically significant ($p<0.001$). Table~\ref{tab_geo_desc} quantifies them: geolocated nodes are longer-lived (median 439 vs.\ 201 days), have more channels (median degree 5.3 vs.\ 3.6), hold more capacity (median 0.65 vs.\ 0.30 million satoshis), and operate somewhat larger channels. Cliff's $\delta$ ranges between 0.12 and 0.23, i.e., a randomly chosen geolocated node exceeds a randomly chosen non-geolocated node in these variables with a probability that is 12--23 percentage points larger than the reverse. The geolocated nodes are therefore not a random subsample of the network but a systematically different (longer-lived, larger and better connected) subgroup.
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[scale=0.55, right]{fig02.pdf}
+\Description{Empirical distributions of node capacity, lifetime, and degree for nodes with and without geolocation information.}
+\caption{Node Lifetime, Degree and Capacity Distribution. Annotated: K--S statistic between nodes with and without geodata; significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.}
+\label{fig02}
+\end{figure*}
+
+\input{tables/geo_desc.tex}
+
+\subsection{Selection into the geolocated sample}\label{sec_selection}
+
+Table~\ref{tab_selection} models the probability of a node being geolocated. Lifetime and degree are the strongest predictors, and capacity adds little once they are controlled for. However, the three observable characteristics predict geolocation only modestly (AUC of 0.63 for the linear and 0.67 for the flexible logit; McFadden pseudo-$R^2 = 0.04$). Much of the selection into the geolocated sample is therefore not explained by lifetime, degree and capacity, which is plausible given that it depends on whether a node discloses a clearnet address. Inverse-probability weighting on these observables (Section~\ref{sec_ipw}) can thus correct only part of the selection, and the geographic and economic findings below should be read as applying to geolocatable nodes.
+
+\input{tables/selection.tex}
+
+\subsection{Correlation analysis}
+
+Figure~\ref{fig03} reports the pairwise Spearman correlations between node lifetime, degree, and capacity for both samples (Spearman's coefficient is used because the data are highly skewed). They provide a first descriptive assessment of the relationships that are formalized as hypotheses and tested with regression models below.
+
+The correlation between degree and capacity is strong and positive (0.86 with geodata and 0.79 without). This is expected, since capacity is the sum of the capacities of the incident channels (Eq.~\ref{eq01}); Section~\ref{sec_channel} examines which part of this association goes beyond the mechanical one. The correlation between lifetime and degree is positive but weak (0.12 with geodata and 0.21 without), and the direct correlation between lifetime and capacity is significant but small (0.03 with geodata and 0.12 without). Longer-lived nodes thus tend to be somewhat better connected and to hold somewhat more capacity, but lifetime alone explains little of the variation.
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[scale=0.6, center]{fig03.pdf}
+\Description{Correlation coefficients for node capacity, lifetime, and degree for nodes with and without geolocation information.}
+\caption{Node Lifetime, Degree and Capacity Correlation (Spearman). Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.}
+\label{fig03}
+\end{figure*}
+
+\subsection{Degree, channel size and capacity}\label{sec_channel}
+
+Because capacity equals half of degree times mean channel size, a positive degree--capacity association is partly true by construction. The question of interest is the size of the degree coefficient. Table~\ref{tab_channel} shows that the degree elasticity of capacity is about 2.0 in the geolocated sample (1.96, 95\% CI [1.93, 1.99]), 2.2 in the non-geolocated sample (2.23) and 2.1 in the full sample (2.13); all differ significantly from one. If more channels were the only mechanism, the elasticity would be one. The excess of about one is accounted for by the channel size: the degree elasticity of the mean channel size is 0.90 (geolocated), 1.09 (non-geolocated) and 1.02 (full sample), i.e., a node with ten percent more channels operates channels that are roughly ten percent larger. Highly connected nodes therefore do not only have more channels but also systematically larger ones (Fig.~\ref{fig05}). This is the less obvious part of the degree--capacity relationship, and it is the one that the mediation analysis below has to take into account.
+
+At a given degree, lifetime is associated with \emph{smaller} channels (coefficient $-0.15$, $-0.24$ and $-0.16$ in the non-geolocated, geolocated and full sample): long-lived nodes accumulate more, but smaller, channels than short-lived nodes of the same degree.
+
+\input{tables/channel.tex}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{fig05.pdf}
+\Description{Median mean channel size by degree bin for nodes with and without geodata.}
+\caption{Mean channel size by degree (binned medians; shaded area: interquartile range).}
+\label{fig05}
+\end{figure}
+
+\subsection{Regression analysis}
+
+As noted above, all variables are log-transformed in the reported analyses, whereas the model specifications are written without the log notation. The tables use identical column definitions: columns~(1)--(4) are OLS, columns~(5)--(8) are robust linear models (RLM), and columns~(9)--(10) are mixed-level models (MLM); the specification (baseline, country fixed effects, country-plus-region fixed effects, or random intercepts) and the sample are named in the column headers. Geolocated-sample OLS standard errors are clustered by country. Differences in sample size reflect the availability of geodata, not different estimators.
+
+\subsubsection{Lifetime and capacity ($H_1$)}
+
+Table~\ref{tab04} reports the estimation results for $H_1$. In the non-geolocated sample the lifetime coefficient is positive and significant ($\beta \simeq 0.21$, $p<0.001$). In the geolocated sample the baseline coefficient is smaller ($\beta \simeq 0.05$) and, with standard errors clustered by country, not statistically distinguishable from zero in OLS (95\% CI $[-0.07, 0.16]$; significant in RLM). Once country or region fixed effects are included, the coefficient is larger and significant ($\beta \simeq 0.10$ with country and $0.15$--$0.16$ with country and region fixed effects), as in the mixed-level models ($\beta \simeq 0.10$--$0.14$). Hence lifetime is positively associated with capacity, in line with the expectation that nodes that stay longer can commit more liquidity, but the association is small and its size depends on the sample and the geographic controls. Lifetime explains little of the variation in capacity: $R^2$ is between 0.001 and 0.01 in the baseline models and reaches 0.09--0.24 only in specifications with geographic fixed effects, which absorb country and regional differences in capacity.
+
+\subsubsection{Degree as a mediator ($H_2$)}
+
+Tables~\ref{tab05} and \ref{tab06} report the two steps of the mediation analysis. Lifetime is positively associated with degree in all specifications ($a \simeq 0.09$--$0.14$, $p<0.001$; Table~\ref{tab05}). Degree is strongly and positively associated with capacity when lifetime is controlled for ($b \simeq 1.9$--$2.3$; Table~\ref{tab06}), and the lifetime coefficient becomes \emph{negative} ($c' \simeq -0.08$ to $-0.15$, $p<0.001$), whereas the total effect in Table~\ref{tab04} is positive. A positive indirect path combined with a negative direct path is the pattern of inconsistent (competitive) mediation.
+
+We therefore estimate the indirect effect explicitly (Table~\ref{tab_mediation}). In the full sample, the total effect is $c=0.205$ (95\% bootstrap CI $[0.186, 0.223]$), the direct effect is $c'=-0.092$ ($[-0.103, -0.081]$), and the indirect effect via degree is $a\times b = 0.297$ ($[0.281, 0.312]$). The indirect effect is larger than the total effect and has the opposite sign of the direct effect, so a ``proportion mediated'' would exceed 100\% and is not meaningful. The indirect effect is positive with intervals excluding zero in all samples and bootstrap schemes: 0.293 in the non-geolocated sample, 0.197 ($[0.162, 0.231]$) in the geolocated sample, 0.197 ($[0.103, 0.289]$) when countries are resampled instead of nodes, and 0.265 ($[0.210, 0.318]$) with region fixed effects. The total effect in the geolocated sample is not distinguishable from zero under the country-cluster bootstrap ($[-0.068, 0.186]$), while the indirect and the direct paths are. In other words, the data are consistent with degree being a channel through which lifetime is related to capacity, but this positive path is offset by a negative direct association, and the net association is small.
+
+\input{tables/mediation.tex}
+
+The decomposition in Section~\ref{sec_channel} helps to interpret the negative direct effect. Since $b$ is larger than one only because highly connected nodes operate larger channels, lifetime, which correlates positively with degree, is credited with more capacity through degree than it can explain. When mean channel size is added as a second mediator (Table~\ref{tab_mediation_par}), the elasticities of both mediators are close to one, as the accounting identity implies ($b\simeq 1.05$--$1.15$ for degree and $0.95$--$0.97$ for channel size), and the direct effect is small and positive ($c' \simeq 0.06$--$0.09$). The indirect effect via degree stays positive (0.155 in the full sample), whereas the indirect effect via channel size is negative in the geolocated sample ($-0.136$, $[-0.163, -0.111]$) because long-lived geolocated nodes operate smaller channels at a given degree, and close to zero in the non-geolocated sample. In the geolocated sample the two indirect paths nearly cancel (total indirect effect $-0.027$, $[-0.068, 0.012]$). The negative lifetime coefficient in the single-mediator models should therefore not be read as a genuine negative direct effect of lifetime on capacity; it reflects that older nodes accumulate more but smaller channels. All of these are associations in cross-sectional node-level data, and because lifetime, degree and capacity are measured over the same period, the ordering lifetime $\rightarrow$ degree $\rightarrow$ capacity cannot be established temporally.
+
+\input{tables/mediation_parallel.tex}
+
+\input{tables/H1.tex}
+
+\input{tables/H2a.tex}
+
+\input{tables/H2b.tex}
+
+\subsubsection{Degree as a moderator ($H_3$)}\label{sec_h3}
+
+Table~\ref{tab07} reports the interaction models. The interaction coefficient is negative in the non-geolocated sample ($\beta_3 \simeq -0.035$ in OLS and $-0.046$ in RLM) and positive in the geolocated sample in OLS ($\beta_3 \simeq 0.05$--$0.08$) and in the mixed-level models (0.056--0.059). In the geolocated RLM models with country or region fixed effects, however, the interaction is small and not statistically significant (0.026 and 0.012). The sign of the interaction thus differs between the subsamples and is not robust across estimators in the geolocated sample. In the full sample, the interaction is negative ($\beta_3 = -0.058$; Table~\ref{tab_ipw}). The three-way interaction of lifetime, degree and geolocation in the full sample is positive and significant (0.111, 95\% CI $[0.049, 0.173]$; Table~\ref{tab_qtests}), i.e., the interaction differs significantly between geolocated and non-geolocated nodes. Because lifetime and degree are centred, the main effects in Table~\ref{tab07} are effects at the mean of the other variable; the lifetime coefficient at mean degree is negative in all samples (between $-0.08$ and $-0.16$), consistent with the mediation results.
+
+To see whether the difference can be attributed to the observable composition of the geolocated sample, we re-estimate the models with inverse-probability weights (Table~\ref{tab_ipw}). Weighting moves the geolocated coefficients only partly towards the full-sample ones (for instance, $c$ from 0.046 to 0.111, against 0.205 in the full sample; $\beta_3$ from 0.075 to 0.061, against $-0.058$), and the interaction remains positive. The difference between the geolocated and non-geolocated subsamples is therefore not removed by controlling for lifetime, degree and capacity, and cannot be attributed to observable selection. We cannot say whether it reflects unobserved characteristics that affect both geolocatability and the dynamics of capacity accumulation (e.g., node operators who use Tor) or genuine geographic differences. Any generalization of the geolocated-sample result to the full network is therefore not warranted. A Simpson's paradox\cite{Wagner1982} arising from the aggregation of heterogeneous geographic contexts is one possible explanation of the sign reversal, but we did not test it directly, and the evidence here (a difference by geolocation status that persists with geographic controls) does not single it out.
+
+\input{tables/H3.tex}
+
+\input{tables/ipw.tex}
+
+\subsubsection{Country-level conditions}
+
+Table~\ref{tab08} adds GDP per capita as an explicit country-level control to the geolocated models. GDP per capita varies only between countries and cannot be combined with country or region fixed effects, so it enters pooled (OLS, RLM) and mixed-level models. The coefficients of lifetime and degree are practically unchanged by the inclusion of GDP per capita: the mediation pattern (positive $a$ and $b$, negative lifetime coefficient given degree) persists. The GDP coefficient is positive, but its significance varies by specification. For capacity as the outcome without degree ($H_1$), it is not significant in OLS and RLM with country-clustered errors (0.07), and significant at the five-percent level in the country-intercept mixed model (0.23, $[0.00, 0.46]$) but only at the ten-percent level once regional random intercepts are added (0.24). With degree as a control, GDP per capita is positively associated with capacity in all specifications (about 0.10--0.12), whereas it is not associated with degree. A one-percent difference in GDP per capita corresponds to an about 0.1--0.2 percent difference in capacity. Because the number of countries is about 90 and the effect is not stable across specifications, the evidence that economic conditions are associated with capacity is moderate, not conclusive. %The evidence concerns geolocated nodes only.
+
+\input{tables/gdp.tex}
+
+\subsubsection{Geographic variation: random slopes and cross-level interactions}
+
+Random intercepts account for differences in the baseline level of capacity across countries and regions (Tables~\ref{tab04}--\ref{tab07}). To examine whether the \emph{effects} differ across countries, Table~\ref{tab_slopes} reports mixed models with country-specific random slopes. Allowing the lifetime slope to vary by country improves the fit significantly (LR statistic 32.7, $p<0.001$; $\Delta BIC=-14.8$; standard deviation of the slope 0.15, compared with an average slope of 0.11). A model with random slopes for both lifetime and degree improves on the random-intercept model as well (LR statistic 64.9, $p<0.001$; $\Delta BIC=-20.1$), with standard deviations of 0.09 for lifetime and 0.20 for degree around averages of $-0.13$ and 1.98. The effects of lifetime and degree therefore vary across countries. This variation is not systematically related to GDP per capita: the cross-level interactions of lifetime and degree with GDP per capita are not statistically significant (lifetime $\times$ GDP: $-0.035$, $p=0.45$; degree $\times$ GDP: $-0.062$, $p=0.28$ in the country-intercept model; the degree interaction has $p=0.06$ when regional intercepts are added). Note that these mixed-level models are a robustness check on the node-level associations; they do not change the substantive conclusions of the previous sections.% Information criteria in Tables~\ref{tab04}--\ref{tab07} should be compared only between columns that use the same geolocated sample.
+
+\input{tables/slopes.tex}
+
+\subsubsection{Heterogeneity of the interaction across the capacity distribution}
+
+Figure~\ref{fig04} shows the interaction coefficient $\beta_3$ from quantile regressions at the deciles from the 10th to the 90th percentile, together with 95\% percentile intervals from a node bootstrap ($B=500$) and with the OLS and RLM estimates.
+
+The coefficient is not constant over the capacity distribution. In the geolocated sample, $\beta_3$ is close to zero or slightly positive at the 10th percentile (0.03), slightly negative between the 20th and 40th percentile (down to $-0.07$), and positive from the median upwards (0.05 at the median, rising to 0.10 at the 90th percentile; intervals exclude zero from the 60th percentile). In the non-geolocated sample, $\beta_3$ is positive at the 10th percentile (0.05), strongly negative in the lower-middle part of the distribution (down to $-0.26$ at the 30th percentile), and close to zero above the 70th percentile. The full sample is negative over most of the distribution (down to $-0.28$) and approaches zero in the upper deciles. The pattern is therefore not monotone, and a simple statement that the interaction ``increases with capacity'' is not supported. The formal tests in Table~\ref{tab_qtests} agree: the difference between the 90th and the 10th percentile coefficients is not significant in the geolocated sample (0.074, $[-0.043, 0.173]$) or in the full sample (0.019), and is significantly negative in the non-geolocated sample ($-0.087$, $[-0.165, -0.031]$). The geolocated coefficient is significantly larger than the non-geolocated one at the median (0.185, $[0.126, 0.261]$) and at the 90th percentile (0.137, $[0.030, 0.237]$) but not at the 10th percentile.
+
+Figure~\ref{fig06} displays the corresponding marginal effect of lifetime on capacity as a function of degree. In all samples the marginal effect of lifetime is negative over the whole range of degrees between the 5th and 95th percentile; it becomes less negative with increasing degree in the geolocated sample (with an interval approaching zero at the highest degrees) and more negative in the non-geolocated and full samples.
+
+In sum, the quantile analysis shows that the lifetime--degree interaction is heterogeneous across the capacity distribution and differs between the geolocated and non-geolocated nodes. Thus, it does not show that the interaction is unrelated to sample selection, and it does not support the claim that longevity and connectivity jointly reinforce capacity accumulation in the network as a whole.
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[scale=0.55, right]{fig04.pdf}
+\Description{Beta coefficients for the interaction term (Lifetime x Degree) using QLM, RLM, and OLS approaches.}
+\caption{$\beta_3$ coefficients for Lifetime $\times$ Degree using quantile regression (QLM), RLM and OLS. Shaded area: 95\% percentile bootstrap intervals ($B=500$) for QLM. Lifetime and degree are centred; all variables are log-transformed.}
+\label{fig04}
+\end{figure*}
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[scale=0.55, right]{fig06.pdf}
+\Description{Marginal effect of lifetime on capacity as a function of degree.}
+\caption{Marginal effect of lifetime on capacity as a function of degree (OLS with HC1 standard errors; shaded area: 95\% confidence interval).}
+\label{fig06}
+\end{figure*}
+
+\input{tables/qtests.tex}
+
+\section{Discussion}
+
+\subsection{Contribution and implications}
+
+This study examines how node lifetime, degree, and shared channel capacity are related in the LN. Some results are expected and should be read as a baseline: longer-lived nodes tend to be better connected and to hold more capacity, and capacity increases with degree, partly by construction. The contribution lies in what goes beyond this baseline.
+
+First, the degree--capacity relationship is more than an accounting identity. Degree coefficients of about two (against one if only the number of channels mattered) show that highly connected nodes also operate systematically larger channels: the degree elasticity of mean channel size is close to one. At a given degree, longer-lived nodes operate smaller channels. These patterns are consistent with the concentration of liquidity in hubs documented in earlier studies\cite{R073, R202, R337}, and they add that hubs concentrate liquidity in both dimensions, more and larger channels.
+
+Second, the lifetime--degree--capacity pathway is an instance of inconsistent mediation, not simple mediation. The indirect effect through degree is positive and precisely estimated (0.2--0.3 on the log scale), and it is larger than the total effect because the direct association is negative. This negative association is largely explained by channel size: lifetime is related to more channels but, particularly among geolocated nodes, to smaller ones. Thus, it cannot be claimed that degree is ``the'' mechanism of liquidity accumulation. The analysis is cross-sectional at the node level and cannot establish that nodes first accumulate time, then channels, then capacity.
+
+Third, the interaction between lifetime and degree is heterogeneous. It is positive among geolocated nodes and negative in the non-geolocated and full samples, it varies non-monotonically across the capacity distribution, and the difference between the geolocated and non-geolocated nodes persists after weighting for observable composition. The evidence therefore supports heterogeneous, sample-sensitive associations. Thus, it does not support the high-level interpretation that longevity and connectivity reinforce each other in accumulating capacity.
+
+Fourth, the geographic analysis is informative but limited by selection. Geolocated nodes are longer-lived, larger and better connected than the rest of the network, and most of this selection is not explained by the observable node characteristics. Country-level and regional variation is present, not only in baseline levels but also in the effects of lifetime and degree, which differ across countries. GDP per capita is positively but not robustly associated with capacity, and the effects of lifetime and degree do not vary systematically with it. %All geographic and economic findings describe geolocatable nodes and should not be generalized to the full network.
+
+From a practical perspective, the results caution against reading these associations as strategies. Because the analysis is observational and the lifetime--capacity link is small and sample-dependent, we do not derive recommendations for node operators from it. The results do suggest that analyses of liquidity concentration should distinguish between the number and the size of channels, and that geographic analyses of the LN should account for the selective nature of geolocation. For network design and policy, the finding that hubs hold both more and larger channels is relevant for assessing the dependence of routing on a few well-capitalized nodes, whereas the link to national economic conditions is, at this stage, suggestive only.
+
+\subsection{Limitations}
+
+Several limitations should be acknowledged.
+
+First, the analysis relies on observational data derived from reconstructed snapshots of the LN. No dataset can capture the full topology of a decentralized, partially observable network at any point in time. Gossip propagation delays and independent data collection introduce potential inconsistencies. The reconstruction pipeline applies chronological ordering, deduplication and consistency checks, and key network statistics were validated against independent benchmarks\cite{datapaper2025}, but residual measurement error remains.
+
+Second, degree, capacity, channel size and lifetime are observable proxies. Channel capacity reflects announced values rather than available liquidity, and lifetime is inferred from the first and last appearance and is bounded and censored by the observation window. Degree, capacity and channel size are averaged over the lifetime of a node, so that the analysis uses one observation per node and does not model within-node dynamics. Averaging over the entire observed lifetime also mixes the effect of age with the effect of the period in which the node was active. The results should be read as associations between node-level characteristics. Nodes with zero degree, capacity or lifetime (together less than ten percent of the nodes) were removed; in particular, nodes observed in a single snapshot have zero lifetime and are excluded.
+
+Third, geographical coverage is incomplete and selective. Geolocated nodes differ systematically from non-geolocated nodes (Table~\ref{tab_geo_desc}); inverse-probability weighting corrects for observable differences only, and the results for the two parts of the network differ in ways that weighting does not remove. The geographic and GDP results are therefore valid for geolocatable nodes and cannot be generalized to the whole network. In addition, geolocation relies on an external geocoding service and IP addresses, which may not reflect where the capital is committed.
+
+Fourth, country-level conditions are proxied by GDP per capita only, which captures one dimension of the economic environment; with about 90 countries, country-level effects are estimated with limited precision. 
+
+Fifth, the random-effects and cluster-robust results rely on the assumption that nodes are independent given their country or region. 
+
+Finally, the empirical framework is based on statistical associations rather than causal identification. The mediation and moderation analyses describe the structure of associations; they do not establish causal pathways. Reverse causality (nodes with large capacity attract more channels and are more likely to stay) and omitted variables (e.g., operator type, such as exchanges or routing businesses) may affect the estimates.
+
+\section{Conclusion}
+This paper examines the relationships between node lifetime, degree, and shared channel capacity in the LN using a series of topology snapshots from 2019 to 2023. Lifetime and degree are positively related to capacity, which is expected, and lifetime explains little of the variation in capacity. Three findings go beyond this baseline. First, highly connected nodes hold more capacity partly because they operate larger channels, not only because they have more channels. Second, the positive indirect association of lifetime with capacity through degree is offset by a negative direct association (inconsistent mediation), which is largely explained by older nodes having smaller channels at a given degree. Third, the interaction of lifetime and degree is heterogeneous across the capacity distribution and differs between geolocated and non-geolocated nodes, in a way that is not explained by observable differences between them. Geographic structure matters for capacity levels and for the effects of lifetime and degree, but the geolocated nodes are a selected subgroup, so these results cannot be generalized to the full network without caution. Future work could use the within-node dynamics of the snapshot series, add operator types, and extend the selection analysis to unobserved node characteristics.
+
+\section*{Code and data availability}
+The data, pipeline and analysis scripts can be accessed via the public repository: \url{https://github.com/ellariel/ln-node-lifetime-analysis/tree/dev}.
+
+\section*{Using generative AI and AI-assisted technologies}
+During the preparation of this work, the authors used DeepL and Claude to support and refine the grammar and language of the manuscript. The Claude was also used to verify analysis scripts and deal with LaTeX. All intellectual content, ideas, analysis, and conclusions presented in this work remain the sole responsibility of the authors.
+
+\section*{Conflict of interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{_references}
+
+\end{document}

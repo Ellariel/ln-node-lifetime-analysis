@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\caption{Nodes with and without geolocation: distributional differences}
+\label{tab_geo_desc}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Median} & \multicolumn{2}{c}{Mean} & & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Variable & Geodata & No geodata & Geodata & No geodata & K--S $D$ & $p$ & Cliff's $\delta$ \\ \midrule
+Lifetime [days] & 439 & 201 & 553 & 337 & 0.19 & $<0.001$ & 0.23 \\
+Degree & 5 & 4 & 27 & 9 & 0.13 & $<0.001$ & 0.17 \\
+Capacity [sat] & 650\,650 & 297\,000 & 22\,162\,671 & 4\,691\,535 & 0.15 & $<0.001$ & 0.18 \\
+Mean channel size [sat] & 194\,464 & 139\,601 & 684\,629 & 483\,289 & 0.14 & $<0.001$ & 0.12 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. K--S = two-sample Kolmogorov--Smirnov statistic; Cliff's $\delta$ = probability that a geolocated node has a larger value minus the probability that it has a smaller value (positive values: geolocated nodes are larger). $N_{geodata}=7917$, $N_{no~geodata}=27564$.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

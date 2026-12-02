@@ -1,0 +1,47 @@
+\begin{table}[htbp]
+\centering
+\caption{Country-level conditions: GDP per capita as an explicit country-level control}
+\label{tab08}
+\begin{adjustbox}{width=0.9\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+Specification & \makecell{(1) OLS} & \makecell{(2) RLM} & \makecell{(3) MLM, country RE} & \makecell{(4) MLM, country + region RE} \\
+\midrule
+\multicolumn{5}{l}{\textit{$H_1$: Lifetime $\rightarrow$ Capacity}} \\
+Lifetime & \makecell{0.045 \\ {[-0.069, 0.159]}} & \makecell{0.046* \\ {[0.003, 0.089]}} & \makecell{0.099*** \\ {[0.057, 0.140]}} & \makecell{0.138*** \\ {[0.097, 0.178]}} \\
+GDP per capita & \makecell{0.073 \\ {[-0.228, 0.375]}} & \makecell{0.072 \\ {[-0.044, 0.188]}} & \makecell{0.231* \\ {[0.002, 0.460]}} & \makecell{0.239$^{+}$ \\ {[-0.007, 0.484]}} \\
+Country RE variance (SE) & n/a & n/a & \makecell{0.100 \\ (0.023)} & \makecell{0.089 \\ (0.109)} \\
+Region RE variance (SE) & n/a & n/a & no & \makecell{0.115 \\ (0.017)} \\
+\midrule
+\multicolumn{5}{l}{\textit{$H_2'$: Lifetime $\rightarrow$ Degree}} \\
+Lifetime & \makecell{0.099*** \\ {[0.054, 0.144]}} & \makecell{0.091*** \\ {[0.073, 0.109]}} & \makecell{0.118*** \\ {[0.100, 0.136]}} & \makecell{0.133*** \\ {[0.115, 0.150]}} \\
+GDP per capita & \makecell{-0.013 \\ {[-0.131, 0.105]}} & \makecell{-0.029 \\ {[-0.077, 0.020]}} & \makecell{0.054 \\ {[-0.039, 0.147]}} & \makecell{0.030 \\ {[n/e]}} \\
+Country RE variance (SE) & n/a & n/a & \makecell{0.015 \\ (0.008)} & \makecell{0.000 \\ (n/e)} \\
+Region RE variance (SE) & n/a & n/a & no & \makecell{0.020 \\ (0.003)} \\
+\midrule
+\multicolumn{5}{l}{\textit{$H_2''$: Degree $\rightarrow$ Capacity (controlling for Lifetime)}} \\
+Degree & \makecell{1.980*** \\ {[1.910, 2.050]}} & \makecell{1.997*** \\ {[1.971, 2.023]}} & \makecell{1.951*** \\ {[1.925, 1.978]}} & \makecell{1.914*** \\ {[1.887, 1.942]}} \\
+Lifetime & \makecell{-0.151*** \\ {[-0.190, -0.113]}} & \makecell{-0.144*** \\ {[-0.166, -0.122]}} & \makecell{-0.133*** \\ {[-0.155, -0.111]}} & \makecell{-0.120*** \\ {[-0.142, -0.098]}} \\
+GDP per capita & \makecell{0.099* \\ {[0.004, 0.193]}} & \makecell{0.099*** \\ {[0.040, 0.157]}} & \makecell{0.119* \\ {[0.015, 0.223]}} & \makecell{0.111* \\ {[0.018, 0.205]}} \\
+Country RE variance (SE) & n/a & n/a & \makecell{0.016 \\ (0.009)} & \makecell{0.004 \\ (0.008)} \\
+Region RE variance (SE) & n/a & n/a & no & \makecell{0.019 \\ (0.008)} \\
+\midrule
+\multicolumn{5}{l}{\textit{$H_3$: Lifetime $\times$ Degree $\rightarrow$ Capacity (centred predictors)}} \\
+Lifetime $\times$ Degree & \makecell{0.074** \\ {[0.029, 0.119]}} & \makecell{0.043* \\ {[0.000, 0.087]}} & \makecell{0.058** \\ {[0.015, 0.101]}} & \makecell{0.055* \\ {[0.012, 0.098]}} \\
+Degree & \makecell{1.957*** \\ {[1.891, 2.022]}} & \makecell{1.983*** \\ {[1.954, 2.012]}} & \makecell{1.933*** \\ {[1.904, 1.963]}} & \makecell{1.898*** \\ {[1.867, 1.928]}} \\
+Lifetime & \makecell{-0.159*** \\ {[-0.197, -0.121]}} & \makecell{-0.149*** \\ {[-0.171, -0.126]}} & \makecell{-0.139*** \\ {[-0.162, -0.117]}} & \makecell{-0.126*** \\ {[-0.148, -0.103]}} \\
+GDP per capita & \makecell{0.098* \\ {[0.004, 0.192]}} & \makecell{0.098** \\ {[0.040, 0.157]}} & \makecell{0.118* \\ {[0.014, 0.222]}} & \makecell{0.110* \\ {[0.017, 0.204]}} \\
+Country RE variance (SE) & n/a & n/a & \makecell{0.016 \\ (0.009)} & \makecell{0.004 \\ (0.008)} \\
+Region RE variance (SE) & n/a & n/a & no & \makecell{0.019 \\ (0.008)} \\
+\midrule
+$N_{obs.}$ & 7893 & 7893 & 7893 & 7893 \\
+$N_{groups}$ (countries) & n/a & n/a & 90 & 90 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. Geolocated sample with GDP per capita available. All variables are log-transformed. GDP per capita is a country-level variable and is therefore not combined with country or region fixed effects (it would be collinear with them). Labels: \emph{n/a} = not applicable to this estimator, \emph{no} = not included in this specification. OLS standard errors are clustered by country. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

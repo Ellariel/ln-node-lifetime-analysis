@@ -1,0 +1,37 @@
+\begin{table}[htbp]
+\centering
+\caption{$H_3$: Lifetime $\times$ Degree $\rightarrow$ Capacity}
+\label{tab07}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{4}{c}{OLS} & \multicolumn{4}{c}{RLM} & \multicolumn{2}{c}{MLM} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+Specification & \makecell{(1) Baseline} & \makecell{(2) Baseline} & \makecell{(3) Country FE} & \makecell{(4) Country + region FE} & \makecell{(5) Baseline} & \makecell{(6) Baseline} & \makecell{(7) Country FE} & \makecell{(8) Country + region FE} & \makecell{(9) Country RE} & \makecell{(10) Country + region RE} \\
+Sample & No geodata & Geodata & Geodata & Geodata & No geodata & Geodata & Geodata & Geodata & Geodata & Geodata \\
+\midrule
+Lifetime $\times$ Degree & \makecell{-0.035* \\ {[-0.069, -0.001]}} & \makecell{0.075** \\ {[0.030, 0.121]}} & \makecell{0.061** \\ {[0.021, 0.100]}} & \makecell{0.049* \\ {[0.007, 0.091]}} & \makecell{-0.046** \\ {[-0.079, -0.013]}} & \makecell{0.045* \\ {[0.001, 0.088]}} & \makecell{0.026 \\ {[-0.016, 0.069]}} & \makecell{0.012 \\ {[-0.031, 0.055]}} & \makecell{0.059** \\ {[0.016, 0.102]}} & \makecell{0.056* \\ {[0.013, 0.099]}} \\
+Degree (at mean lifetime) & \makecell{2.257*** \\ {[2.238, 2.276]}} & \makecell{1.956*** \\ {[1.889, 2.022]}} & \makecell{1.930*** \\ {[1.888, 1.972]}} & \makecell{1.885*** \\ {[1.842, 1.929]}} & \makecell{2.269*** \\ {[2.249, 2.288]}} & \makecell{1.981*** \\ {[1.952, 2.011]}} & \makecell{1.952*** \\ {[1.922, 1.981]}} & \makecell{1.900*** \\ {[1.870, 1.931]}} & \makecell{1.933*** \\ {[1.903, 1.963]}} & \makecell{1.897*** \\ {[1.867, 1.927]}} \\
+Lifetime (at mean degree) & \makecell{-0.085*** \\ {[-0.098, -0.072]}} & \makecell{-0.159*** \\ {[-0.197, -0.121]}} & \makecell{-0.139*** \\ {[-0.173, -0.105]}} & \makecell{-0.124*** \\ {[-0.154, -0.094]}} & \makecell{-0.080*** \\ {[-0.092, -0.067]}} & \makecell{-0.148*** \\ {[-0.170, -0.126]}} & \makecell{-0.126*** \\ {[-0.148, -0.104]}} & \makecell{-0.109*** \\ {[-0.131, -0.086]}} & \makecell{-0.139*** \\ {[-0.162, -0.117]}} & \makecell{-0.126*** \\ {[-0.149, -0.104]}} \\
+\midrule
+Country fixed effects & no & no & yes & yes & no & no & yes & yes & n/a & n/a \\
+Region fixed effects & no & no & no & yes & no & no & no & yes & n/a & n/a \\
+Country RE variance (SE) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & \makecell{0.017 \\ (0.009)} & \makecell{0.006 \\ (0.008)} \\
+Region RE variance (SE) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & no & \makecell{0.019 \\ (0.008)} \\
+\midrule
+$N_{obs.}$ & 27564 & 7917 & 7917 & 7917 & 27564 & 7917 & 7917 & 7917 & 7917 & 7917 \\
+$N_{groups}$ (countries) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & 97 & 97 \\
+$MAE$ & 0.490 & 0.490 & 0.470 & 0.442 & 0.489 & 0.489 & 0.469 & 0.440 & 0.473 & 0.457 \\
+$MAD$ & 0.423 & 0.384 & 0.371 & 0.342 & 0.413 & 0.382 & 0.368 & 0.337 & 0.375 & 0.361 \\
+$AIC$ & 50965.6 & 15026.6 & 14857.7 & 14954.2 & n/e & n/e & n/e & n/e & 14844.7 & 14712.9 \\
+$BIC$ & 50998.5 & 15054.5 & 15555.4 & 18010.0 & n/e & n/e & n/e & n/e & 14886.6 & 14761.7 \\
+$R^2$ & 0.66 & 0.74 & 0.75 & 0.77 & 0.67 & 0.75 & 0.77 & 0.79 & 0.74 & 0.74 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. All variables are log-transformed. Only the variables of interest are shown. Cells: coefficient with significance stars and 95\% confidence interval. Labels: \emph{n/a} = not applicable to this estimator, \emph{no} = not included in this specification, \emph{n/e} = not estimated (AIC/BIC are undefined for M-estimators). FE = fixed effects (dummies; region dummies are nested in countries and absorb country effects), RE = random intercepts (variances with standard errors in parentheses). Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. $R^2$ is the conditional $R^2$ for MLM. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1. Lifetime and degree are centred at their full-sample means, so the main effects are effects at the mean of the other variable.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

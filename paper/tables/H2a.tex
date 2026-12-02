@@ -1,0 +1,35 @@
+\begin{table}[htbp]
+\centering
+\caption{$H_2'$: Lifetime $\rightarrow$ Degree}
+\label{tab05}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{4}{c}{OLS} & \multicolumn{4}{c}{RLM} & \multicolumn{2}{c}{MLM} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-11}
+Specification & \makecell{(1) Baseline} & \makecell{(2) Baseline} & \makecell{(3) Country FE} & \makecell{(4) Country + region FE} & \makecell{(5) Baseline} & \makecell{(6) Baseline} & \makecell{(7) Country FE} & \makecell{(8) Country + region FE} & \makecell{(9) Country RE} & \makecell{(10) Country + region RE} \\
+Sample & No geodata & Geodata & Geodata & Geodata & No geodata & Geodata & Geodata & Geodata & Geodata & Geodata \\
+\midrule
+Lifetime & \makecell{0.130*** \\ {[0.123, 0.137]}} & \makecell{0.099*** \\ {[0.055, 0.144]}} & \makecell{0.121*** \\ {[0.089, 0.153]}} & \makecell{0.139*** \\ {[0.113, 0.165]}} & \makecell{0.127*** \\ {[0.120, 0.134]}} & \makecell{0.091*** \\ {[0.073, 0.109]}} & \makecell{0.110*** \\ {[0.092, 0.127]}} & \makecell{0.123*** \\ {[0.106, 0.139]}} & \makecell{0.119*** \\ {[0.100, 0.137]}} & \makecell{0.133*** \\ {[0.116, 0.151]}} \\
+\midrule
+Country fixed effects & no & no & yes & yes & no & no & yes & yes & n/a & n/a \\
+Region fixed effects & no & no & no & yes & no & no & no & yes & n/a & n/a \\
+Country RE variance (SE) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & \makecell{0.015 \\ (0.008)} & \makecell{0.000 \\ (n/e)} \\
+Region RE variance (SE) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & no & \makecell{0.020 \\ (0.006)} \\
+\midrule
+$N_{obs.}$ & 27564 & 7917 & 7917 & 7917 & 27564 & 7917 & 7917 & 7917 & 7917 & 7917 \\
+$N_{groups}$ (countries) & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a & 97 & 97 \\
+$MAE$ & 0.298 & 0.425 & 0.400 & 0.362 & 0.296 & 0.423 & 0.396 & 0.354 & 0.403 & 0.375 \\
+$MAD$ & 0.204 & 0.322 & 0.298 & 0.258 & 0.205 & 0.322 & 0.295 & 0.259 & 0.299 & 0.270 \\
+$AIC$ & 23774.1 & 12402.2 & 12018.8 & 11741.3 & n/e & n/e & n/e & n/e & 11991.0 & 11475.2 \\
+$BIC$ & 23790.5 & 12416.2 & 12702.5 & 14783.2 & n/e & n/e & n/e & n/e & 12018.9 & 11510.1 \\
+$R^2$ & 0.04 & 0.01 & 0.08 & 0.19 & 0.05 & 0.01 & 0.09 & 0.22 & 0.07 & 0.10 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. All variables are log-transformed. Only the variables of interest are shown. Cells: coefficient with significance stars and 95\% confidence interval. Labels: \emph{n/a} = not applicable to this estimator, \emph{no} = not included in this specification, \emph{n/e} = not estimated (AIC/BIC are undefined for M-estimators). FE = fixed effects (dummies; region dummies are nested in countries and absorb country effects), RE = random intercepts (variances with standard errors in parentheses). Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. $R^2$ is the conditional $R^2$ for MLM. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

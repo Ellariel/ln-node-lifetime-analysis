@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Formal tests of the heterogeneity of the lifetime $\times$ degree interaction}
+\label{tab_qtests}
+\begin{threeparttable}
+\begin{tabular}{lc}
+\toprule
+Test & Estimate [95\% CI] \\ \midrule
+Geodata: $\beta_3(q=0.9)-\beta_3(q=0.1)$ & 0.074 [-0.043, 0.173] \\
+noGeodata: $\beta_3(q=0.9)-\beta_3(q=0.1)$ & -0.087 [-0.165, -0.031] \\
+Full sample: $\beta_3(q=0.9)-\beta_3(q=0.1)$ & 0.019 [-0.045, 0.066] \\
+Geodata $-$ no geodata: $\beta_3$ at $q=$0.1 & -0.024 [-0.109, 0.061] \\
+Geodata $-$ no geodata: $\beta_3$ at $q=$0.5 & 0.185 [0.126, 0.261] \\
+Geodata $-$ no geodata: $\beta_3$ at $q=$0.9 & 0.137 [0.030, 0.237] \\
+Full sample: three-way term Lifetime $\times$ Degree $\times$ Geodata (OLS) & 0.111 [0.049, 0.173] \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. Percentile bootstrap intervals from 500 node resamples (quantile regression, centred predictors); the OLS three-way term uses HC1 standard errors. An interval excluding zero indicates a difference in the interaction coefficient.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

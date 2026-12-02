@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\caption{Determinants of being geolocated (logit, full sample)}
+\label{tab_selection}
+\begin{threeparttable}
+\begin{tabular}{lc}
+\toprule
+Predictor & Coefficient [95\% CI] \\ \midrule
+Intercept & -3.441*** [-3.649, -3.233] \\
+Lifetime & 0.558*** [0.514, 0.603] \\
+Degree & 0.566*** [0.461, 0.671] \\
+Capacity & 0.073*** [0.031, 0.115] \\
+\midrule
+$N$ & 35481 \\
+McFadden pseudo-$R^2$ & 0.041 \\
+AUC (linear logit) & 0.631 \\
+AUC (flexible logit used for weights) & 0.665 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. Dependent variable: node has geolocation information (1) or not (0). All predictors log-transformed. The flexible logit adds squared and pairwise interaction terms. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\caption{Do the effects vary across countries? Random slopes and cross-level interactions (geolocated sample)}
+\label{tab_slopes}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{\textit{Panel A: random slopes by country (compared with a random-intercept model)}} \\
+Random slopes for & $SD$ lifetime slope & $SD$ degree slope & LR statistic & df & $p$ & $\Delta BIC$ \\ \midrule
+Lifetime slope ($H_1$) & 0.152 & --- & 32.7 & 2 & $<0.001$ & -14.8 \\
+Lifetime and degree slopes ($H_2''$) & 0.091 & 0.202 & 64.9 & 5 & $<0.001$ & -20.1 \\
+\midrule
+\multicolumn{7}{l}{\textit{Panel B: cross-level interactions with GDP per capita (random intercepts)}} \\
+Term & \multicolumn{3}{c}{Country RE} & \multicolumn{3}{c}{Country + region RE} \\ \midrule
+Lifetime & \multicolumn{3}{c}{-0.133** [-0.155, -0.111]} & \multicolumn{3}{c}{-0.120** [-0.142, -0.098]} \\
+Degree & \multicolumn{3}{c}{1.953** [1.926, 1.979]} & \multicolumn{3}{c}{1.916** [1.889, 1.943]} \\
+GDP per capita & \multicolumn{3}{c}{0.135* [0.028, 0.241]} & \multicolumn{3}{c}{0.132** [0.037, 0.228]} \\
+Lifetime $\times$ GDP per capita & \multicolumn{3}{c}{-0.035 [-0.126, 0.056]} & \multicolumn{3}{c}{-0.022 [-0.112, 0.069]} \\
+Degree $\times$ GDP per capita & \multicolumn{3}{c}{-0.062 [-0.175, 0.051]} & \multicolumn{3}{c}{-0.109$^{+}$ [-0.222, 0.005]} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. Panel A: LR test of country-specific random slopes (centred predictors) against the random-intercept model; df counts the additional variance and covariance parameters, and the $\chi^2$ reference distribution is conservative because the variances lie on the boundary of the parameter space. $\Delta BIC$ = BIC(slopes) $-$ BIC(intercepts); negative values favour random slopes. Panel B: maximum-likelihood mixed models with centred lifetime, degree and GDP per capita. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}
