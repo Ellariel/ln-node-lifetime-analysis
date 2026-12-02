@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{$H_3$: Lifetime $\times$ Degree $\rightarrow$ Capacity}
+\label{tab07c}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{3}{c}{OLS} & \multicolumn{1}{c}{RLM} & \multicolumn{1}{c}{MLM} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}\cmidrule(lr){6-6}
+Specification & \makecell{Baseline} & \makecell{Baseline} & \makecell{Country + region FE} & \makecell{Country + region FE} & \makecell{Country + region RE} \\
+Sample & No geodata & Geodata & Geodata & Geodata & Geodata \\
+\midrule
+Lifetime $\times$ Degree & \makecell{-0.035* \\ {[-0.069, -0.001]}} & \makecell{0.075** \\ {[0.030, 0.121]}} & \makecell{0.049* \\ {[0.007, 0.091]}} & \makecell{0.012 \\ {[-0.031, 0.055]}} & \makecell{0.056* \\ {[0.013, 0.099]}} \\
+Degree (at mean lifetime) & \makecell{2.257*** \\ {[2.238, 2.276]}} & \makecell{1.956*** \\ {[1.889, 2.022]}} & \makecell{1.885*** \\ {[1.842, 1.929]}} & \makecell{1.900*** \\ {[1.870, 1.931]}} & \makecell{1.897*** \\ {[1.867, 1.927]}} \\
+Lifetime (at mean degree) & \makecell{-0.085*** \\ {[-0.098, -0.072]}} & \makecell{-0.159*** \\ {[-0.197, -0.121]}} & \makecell{-0.124*** \\ {[-0.154, -0.094]}} & \makecell{-0.109*** \\ {[-0.131, -0.086]}} & \makecell{-0.126*** \\ {[-0.149, -0.104]}} \\
+$N_{obs.}$ & 27564 & 7917 & 7917 & 7917 & 7917 \\
+$R^2$ & 0.66 & 0.74 & 0.77 & 0.79 & 0.74 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. All variables are log-transformed. Cells: coefficient with significance stars and 95\% confidence interval. Five of the ten specifications are shown; the complete set (country fixed effects, country random intercepts, variance components and information criteria) is reported in the Appendix. FE = fixed effects (dummies), RE = random intercepts. Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. $R^2$ is the conditional $R^2$ for MLM. Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1. Lifetime and degree are centred at their full-sample means.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

@@ -358,11 +358,76 @@ def main_table(recs, terms, labels, caption, label, note_extra=""):
     L.append(
         "\\begin{tablenotes}\\small\n\\item Note. All variables are log-transformed. Only the variables of interest are shown. "
         "Cells: coefficient with significance stars and 95\\% confidence interval. "
-        "Dashes are replaced by explicit labels: \\emph{n/a} = not applicable to this estimator, "
+        "Labels: \\emph{n/a} = not applicable to this estimator, "
         "\\emph{no} = not included in this specification, \\emph{n/e} = not estimated "
         "(AIC/BIC are undefined for M-estimators). "
         "FE = fixed effects (dummies; region dummies are nested in countries and absorb country effects), "
         "RE = random intercepts (variances with standard errors in parentheses). "
+        "Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. "
+        "$R^2$ is the conditional $R^2$ for MLM. "
+        "Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1."
+        + note_extra
+        + "\n\\end{tablenotes}"
+    )
+    L.append("\\end{threeparttable}\n\\end{adjustbox}\n\\end{table}")
+    return "\n".join(L) + "\n"
+
+
+COMPACT_COLS = [0, 1, 3, 7, 9]  # OLS no geodata, OLS geodata, OLS country+region FE, RLM and MLM with country+region
+
+
+def compact_table(blocks, caption, label, note_extra="", cols=COMPACT_COLS):
+    """One compact regression table per hypothesis: a subset of the ten SPECS columns.
+
+    blocks: list of (panel_title or None, recs, terms, labels) sharing the same columns.
+    """
+    sel = lambda recs: [recs[i] for i in cols]
+    first = sel(blocks[0][1])
+    ncol = len(first)
+    # estimator group header from consecutive estimators
+    groups = []
+    for r in first:
+        if groups and groups[-1][0] == r["est"]:
+            groups[-1][1] += 1
+        else:
+            groups.append([r["est"], 1])
+    spec_name = {"none": "Baseline", "country": "Country FE", "region": "Country + region FE"}
+
+    def spec_head(r):
+        if r["est"] == "MLM":
+            return "Country + region RE"
+        return spec_name[r["struct"]]
+
+    L = ["\\begin{table}[htbp]\n\\centering", f"\\caption{{{caption}}}\n\\label{{{label}}}"]
+    L.append("\\begin{adjustbox}{max width=\\textwidth}\n\\begin{threeparttable}")
+    L.append("\\begin{tabular}{l" + "c" * ncol + "}\n\\toprule")
+    c0, parts, rules = 2, [], []
+    for est, n in groups:
+        parts.append(f"\\multicolumn{{{n}}}{{c}}{{{est}}}")
+        rules.append(f"\\cmidrule(lr){{{c0}-{c0 + n - 1}}}")
+        c0 += n
+    L.append("& " + " & ".join(parts) + " \\\\")
+    L.append("".join(rules))
+    L.append("Specification & " + " & ".join(f"\\makecell{{{spec_head(r)}}}" for r in first) + " \\\\")
+    L.append("Sample & " + " & ".join(SAMPLEHEAD[i] for i in cols) + " \\\\")
+    L.append("\\midrule")
+    for k, (title, recs, terms, labels) in enumerate(blocks):
+        rs = sel(recs)
+        if title:
+            L.append(f"\\multicolumn{{{ncol + 1}}}{{l}}{{\\emph{{{title}}}}} \\\\")
+        for t, lab in zip(terms, labels):
+            L.append(lab + " & " + " & ".join(coef_cell(r, t) for r in rs) + " \\\\")
+        mc = [metric_cells(r) for r in rs]
+        L.append("$N_{obs.}$ & " + " & ".join(m["N"] for m in mc) + " \\\\")
+        L.append("$R^2$ & " + " & ".join(m["R2"] for m in mc) + " \\\\")
+        L.append("\\midrule" if k < len(blocks) - 1 else "\\bottomrule")
+    L.append("\\end{tabular}")
+    L.append(
+        "\\begin{tablenotes}\\small\n\\item Note. All variables are log-transformed. "
+        "Cells: coefficient with significance stars and 95\\% confidence interval. "
+        "Five of the ten specifications are shown; the complete set (country fixed effects, country random intercepts, "
+        "variance components and information criteria) is reported in the Appendix. "
+        "FE = fixed effects (dummies), RE = random intercepts. "
         "Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. "
         "$R^2$ is the conditional $R^2$ for MLM. "
         "Significance levels: *** $<$ 0.001, ** $<$ 0.01, * $<$ 0.05, $^{+}$ $<$ 0.1."
