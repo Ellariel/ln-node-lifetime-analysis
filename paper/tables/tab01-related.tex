@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\caption{Comparison with the closest prior empirical studies of the Lightning Network}
+\label{tab_related}
+\begin{adjustbox}{width=1\textwidth}
+\begin{threeparttable}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.6cm} c c c c c}
+\toprule
+\textbf{Study} & \textbf{Focus} & \textbf{Lifetime / churn} & \textbf{Degree--capacity} & \textbf{Geography} & \textbf{Indirect / interaction effects} & \textbf{Selection of geodata} \\
+\midrule
+Martinazzi~\citeyearpar{R033}; Seres et al.~\citeyearpar{R040} & Early topology and growth & partly & partly & -- & -- & -- \\
+Lin et al.~\citeyearpar{R073} & Centralisation of the network & -- & \checkmark & -- & -- & -- \\
+Zabka et al.~\citeyearpar{R202, R337} & Nodes, channels, centrality & partly & \checkmark & partly & -- & -- \\
+Zabka et al.~\citeyearpar{Zabka2021} & Node classification and geography & -- & partly & \checkmark & -- & -- \\
+Gr\"otschla et al.~\citeyearpar{R282} & Channel lifecycle & \checkmark & -- & -- & -- & -- \\
+Valko and Kudenko~\citeyearpar{R323} & Geography and network performance & -- & -- & \checkmark & -- & -- \\
+\midrule
+\textbf{This study} & Node lifetime, degree, channel size, capacity & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\small
+\item Note. \checkmark\ = studied explicitly; partly = touched upon, mainly descriptively; -- = not addressed, to the best of our knowledge. The classification is based on the cited works' stated scope and may not be exhaustive; see~\cite{ValkoMarxGomezReview2025} for a broader review.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

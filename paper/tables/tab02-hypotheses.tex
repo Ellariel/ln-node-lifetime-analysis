@@ -1,0 +1,47 @@
+\begin{table}[ht]
+\centering
+\caption{Hypotheses and Corresponding Specifications}
+\label{tab01}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{4.3cm} p{4cm} p{4.8cm}}% p{4.5cm}}
+\toprule
+\textbf{Purpose \& Hypothesis} & \textbf{Relationship} & \textbf{Formula}\\% & \textbf{Interpretation} \\
+\midrule
+
+Total effect ($H_1$).
+& Lifetime $\rightarrow$ Capacity 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \epsilon$ \\
+%& Tests whether lifetime directly predicts capacity. \\
+
+Step 1 of mediation analysis ($H_2'$).
+& Lifetime $\rightarrow$ Degree 
+& $\text{Degree} = \beta_0 + \beta_1 \text{Lifetime} + \epsilon$ \\
+%& Tests whether lifetime predicts degree (mediator). \\
+
+Step 2 of mediation analysis ($H_2''$).
+& Degree $\rightarrow$ Capacity (controlling for Lifetime) 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \beta_2 \text{Degree} + \epsilon$ \\
+%& Tests whether degree mediates the lifetime--capacity relationship \\
+
+Indirect effect ($H_2$).
+& Lifetime $\rightarrow$ Degree $\rightarrow$ Capacity
+& $a \times b$, with $a=\beta_1$ of $H_2'$ and $b=\beta_2$ of $H_2''$; bootstrap 95\% CI \\
+
+Degree--capacity decomposition ($E_1$).
+& Degree $\rightarrow$ Mean channel size
+& $\text{ChannelSize} = \beta_0 + \beta_1 \text{Degree} + \epsilon$; $\beta_1^{Capacity}=1+\beta_1^{ChannelSize}$ \\
+
+Moderation analysis ($H_3$).
+& Lifetime $\times$ Degree $\rightarrow$ Capacity 
+& $\text{Capacity} = \beta_0 + \beta_1 \text{Lifetime} + \beta_2 \text{Degree} + \beta_3 (\text{Lifetime} \times \text{Degree}) + \epsilon$ \\
+%& Significant $\beta_3$ indicates moderation effect \\
+
+%Lifetime $\times$ Degree $\rightarrow$ Capacity (moderated mediation) 
+%& Combined effect 
+%& Estimated via PROCESS macro or SEM 
+%& Tests whether mediation depends on degree levels \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

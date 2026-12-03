@@ -1,0 +1,30 @@
+\begin{table}[ht]
+\centering
+\caption{Mixed-level Specifications}
+\label{tab03}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{1.8cm} p{5.5cm} p{6.5cm}}
+\toprule
+\textbf{Hypothesis} & \textbf{Formula} & \textbf{Explanation} \\
+\midrule
+
+$H_1$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether lifetime predicts capacity, controlling for random effects at country ($u_{0k}$) and region ($u_{0jk}$) levels. $ijk$ denotes nodes ($i$) nested in regions ($j$) nested in countries ($k$). \\
+
+$H_2'$
+& $\text{Degree}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether lifetime predicts degree while accounting for hierarchical structure. \\
+
+$H_2''$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + \beta_2 \text{Degree}_{ijk} + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests if degree mediates the effect of lifetime on capacity with hierarchical structure. \\
+
+$H_3$
+& $\text{Capacity}_{ijk} = \beta_0 + \beta_1 \text{Lifetime}_{ijk} + \beta_2 \text{Degree}_{ijk} + \beta_3 (\text{Lifetime}_{ijk} \times \text{Degree}_{ijk}) + u_{0k} + u_{0jk} + \epsilon_{ijk}$ 
+& Tests whether the effect of lifetime on capacity depends on degree while accounting for country and region random effects. \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

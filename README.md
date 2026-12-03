@@ -16,7 +16,7 @@ You can reproduce the analysis and figures directly by running:
 analysis.ipynb
 ```
 
-from the root directory (requires `apatools>=0.3.0` from PyPI; see `pyproject.toml`). The notebook writes the LaTeX tables to `paper/tables/` and the figures to `results/`. Helper functions (model specifications, bootstrap routines, table formatting) are in `src/analysis_lib.py`. The mediation and quantile-regression bootstraps use several CPU cores; the quantile bootstrap is cached in `results/qlm_boot.npz`.
+from the root directory (requires `apatools>=0.3.0` from PyPI; see `pyproject.toml`). The notebook writes the LaTeX tables to `paper/tables/` (named `tabNN-name.tex` in order of appearance; `tabS1`–`tabS4` are the supplementary tables) and the figures to `results/`. `python paper/build_submission.py` builds the journal bundle in `paper/submission/` (flat `manuscript.zip` with all tables inlined, plus `Supplementary_Files.pdf/.tex`). Helper functions (model specifications, bootstrap routines, table formatting) are in `src/analysis_lib.py`. The mediation and quantile-regression bootstraps use several CPU cores; the quantile bootstrap is cached in `results/qlm_boot.npz`.
 
 ## Full Data Pipeline (Optional)
 

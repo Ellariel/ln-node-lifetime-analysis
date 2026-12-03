@@ -426,7 +426,7 @@ def compact_table(blocks, caption, label, note_extra="", cols=COMPACT_COLS):
         "\\begin{tablenotes}\\small\n\\item Note. All variables are log-transformed. "
         "Cells: coefficient with significance stars and 95\\% confidence interval. "
         "Five of the ten specifications are shown; the complete set (country fixed effects, country random intercepts, "
-        "variance components and information criteria) is reported in the Appendix. "
+        "variance components and information criteria) is reported in the Supplementary Files (Tables S1--S4). "
         "FE = fixed effects (dummies), RE = random intercepts. "
         "Standard errors: OLS clustered by country (geodata) or HC1 (no geodata); RLM with Hampel M-estimator. "
         "$R^2$ is the conditional $R^2$ for MLM. "

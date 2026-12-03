@@ -1,0 +1,30 @@
+\begin{table}[ht]
+\centering
+\caption{Fixed Country and Region Effects Specifications}
+\label{tab02}
+\begin{adjustbox}{width=1\textwidth}
+\begin{tabular}{p{1.8cm} p{5.5cm} p{6.5cm}}
+\toprule
+\textbf{Hypothesis} & \textbf{Formula} & \textbf{Explanation} \\
+\midrule
+
+$H_1$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether lifetime predicts capacity controlling for country ($\gamma_k$) and region ($\delta_{jk}$) fixed effects. $i$, $j$ and $k$ denote nodes ($i$) nested in regions ($j$) nested in countries ($k$).\\
+
+$H_2'$
+& $\text{Degree}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether lifetime predicts degree, controlling for geographic fixed effects. \\
+
+$H_2''$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \beta_2 \text{Degree}_{i} + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests if degree mediates the effect of lifetime on capacity, controlling for geographic fixed effects. \\
+
+$H_3$
+& $\text{Capacity}_{i} = \beta_0 + \beta_1 \text{Lifetime}_{i} + \beta_2 \text{Degree}_{i} + \beta_3 (\text{Lifetime}_{i} \times \text{Degree}_{i}) + \gamma_k \text{Country}_k + \delta_{jk} \text{Region}_{jk} + \epsilon_i$ 
+& Tests whether the effect of lifetime on capacity depends on degree, controlling for geographic fixed effects. \\
+
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
